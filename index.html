@@ -3678,6 +3678,10 @@ function Host(sess){
   // AUX 輔助母線的聲音（每條獨立：AUX1 返送監看、AUX2 編輯部、AUX3 第二路串流…）
   const AUXN = 4;
   const AUXB = Array.from({ length: AUXN }, () => { const bus = ac.createGain(), dst = ac.createMediaStreamDestination(); bus.connect(dst); return { bus, dst }; });
+  // 測試帳號測試音：每 2 秒一次、0.25 秒、1 kHz、約 -30 dBFS（小小的）；接在節目母線與每條 AUX 母線；非測試帳號音量為 0
+  const testToneG = ac.createGain(); testToneG.gain.value = testAccOn() ? 1 : 0;
+  { const sr = ac.sampleRate, buf = ac.createBuffer(1, sr * 2, sr), d = buf.getChannelData(0); for (let i = 0; i < sr * .25; i++) { const e = Math.min(1, i / 480, (sr * .25 - i) / 480); d[i] = Math.sin(2 * Math.PI * 1000 * i / sr) * e * .03; } const src = ac.createBufferSource(); src.buffer = buf; src.loop = true; src.connect(testToneG); src.start(); }
+  testToneG.connect(programBus); AUXB.forEach(({ bus }) => testToneG.connect(bus));
   let pgmMeter = () => 0;
   const IC = { mutePgm: store('wc_ic_mute') !== '0', duck: store('wc_ic_duck') !== '0', all: false, stream: null, src: null, meter: () => 0, device: store('wc_ic_dev') || '' };
   const RET = { src: 'none', stream: null, node: null, vol: Number(store('wc_retvol') || 1) };
@@ -4556,11 +4560,11 @@ function Host(sess){
   const ftbFill = (g, W, H) => { if (SW.ftb > 0) { g.fillStyle = `rgba(0,0,0,${SW.ftb})`; g.fillRect(0, 0, W, H); } };
   const hasOut = sl => { for (const o of outputs) if (o.slot === sl) return true; for (const m of mons) if (m.calls.has(sl)) return true; for (const p of OPS) if (p.calls.has(sl)) return true; return false; };
   function renderProgram(dt){
-    const W = pgmCanvas.width, H = pgmCanvas.height; CUR_BUS = 'pgm';
+    const W = pgmCanvas.width, H = pgmCanvas.height; CUR_BUS = 'pgm'; const wm = testAccOn();
     if (hasOut('clean') || REC.has('clean') || busNeeded('clean')) {
       if (cleanCanvas.width !== W || cleanCanvas.height !== H) { cleanCanvas.width = W; cleanCanvas.height = H; }
-      renderBase(cleanCtx, W, H); pctx.drawImage(cleanCanvas, 0, 0); drawOverlays(pctx,W,H,dt,SW.pgm);cgOverlay(pctx,W,H);drawTitleBus(pctx,W,H,'pgm'); ftbFill(pctx, W, H); ftbFill(cleanCtx, W, H);
-    } else { renderBase(pctx, W, H); drawOverlays(pctx,W,H,dt,SW.pgm);cgOverlay(pctx,W,H);drawTitleBus(pctx,W,H,'pgm'); ftbFill(pctx, W, H); }
+      renderBase(cleanCtx, W, H); pctx.drawImage(cleanCanvas, 0, 0); drawOverlays(pctx,W,H,dt,SW.pgm);cgOverlay(pctx,W,H);drawTitleBus(pctx,W,H,'pgm'); if (wm) { drawTestWm(pctx,W,H); drawTestWm(cleanCtx,W,H); } ftbFill(pctx, W, H); ftbFill(cleanCtx, W, H);
+    } else { renderBase(pctx, W, H); drawOverlays(pctx,W,H,dt,SW.pgm);cgOverlay(pctx,W,H);drawTitleBus(pctx,W,H,'pgm'); if (wm) drawTestWm(pctx,W,H); ftbFill(pctx, W, H); }
     CUR_BUS = '';
   }
   function renderPreview(){
@@ -4569,6 +4573,7 @@ function Host(sess){
     else { g.fillStyle = '#000'; g.fillRect(0, 0, W, H); drawSource(g, inputs.get(SW.pvw), 0, 0, W, H); }
     if (SW.pip.on) drawPip(g, W, H, 1);
     drawTitleBus(g, W, H, 'pvw');
+    if (testAccOn()) drawTestWm(g, W, H);
     CUR_BUS = '';
   }
   // 多畫面輸出（給 OBS 的監看畫面）
@@ -9750,6 +9755,21 @@ async function HostResume(){
 }
 
 /* ===================== 輸出（OBS 瀏覽器來源） ===================== */
+// 測試帳號（網頁導播台）：登入者 me.test 為真時，節目／乾淨／預覽畫面加滿版半透明浮水印，節目與 AUX 母線加小小的測試音（和 EXE 相同）
+function testAccOn(){ try { return !!JSON.parse(sstore('wc_me') || '{}').test; } catch { return false; } }
+let TEST_WM = null, TEST_WM_KEY = '';
+function drawTestWm(g, W, H){
+  const key = W + 'x' + H;
+  if (TEST_WM_KEY !== key || !TEST_WM) {
+    TEST_WM_KEY = key; TEST_WM = document.createElement('canvas'); TEST_WM.width = W; TEST_WM.height = H;
+    const c = TEST_WM.getContext('2d'), px = Math.max(18, H * 0.045), sx = px * 9, sy = px * 4.2, R = Math.hypot(W, H);
+    c.translate(W / 2, H / 2); c.rotate(-28 * Math.PI / 180); c.font = `700 ${px}px "Microsoft JhengHei", sans-serif`; c.textAlign = 'center'; c.fillStyle = 'rgba(255,255,255,0.16)';
+    for (let row = -Math.ceil(R / sy) - 1; row <= Math.ceil(R / sy) + 1; row++)
+      for (let col = -Math.ceil(R / sx) - 1; col <= Math.ceil(R / sx) + 1; col++)
+        c.fillText('測試帳號 · TEST ACCOUNT', col * sx + (row & 1) * sx / 2, row * sy);
+  }
+  g.drawImage(TEST_WM, 0, 0);
+}
 function Output(){
   const roomKey = (Q.get('o') || '').toLowerCase().replace(/[^0-9a-f]/g, ''), slotQ = Q.get('slot') || '1';
   const slot = OUT_NAMED.includes(slotQ) ? slotQ : (+slotQ || 1);
