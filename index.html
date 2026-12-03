@@ -3527,7 +3527,7 @@ function Host(sess){
   // 2026.1114 重新分類：依直播時的使用頻率排序；每項功能只出現在一個地方
   //   hint＝滑鼠停在按鈕上時顯示的完整名稱（含英文）
   const GROUPS = {
-    routingg:{ key:'來賓／訊號', hint:'Inputs｜來賓路數指派、訊號來源、外部訊號擷取（自動偵測解析度）、相機控制（變焦／雲台／對焦）、DJI Pocket、外網回傳 RTMP', title:'INPUTS 來賓／訊號來源', w:820, h:700, direct:true, tabs:['routing','src','capture4k','camctl','pocket','ingest'] },
+    routingg:{ key:'來賓／訊號', hint:'Inputs｜來賓路數指派、訊號來源、外部訊號擷取（自動偵測解析度）、相機控制（變焦／雲台／對焦）、DJI Pocket、RTMP 訊號接收', title:'INPUTS 來賓／訊號來源', w:820, h:700, direct:true, tabs:['routing','src','capture4k','camctl','pocket','ingest'] },
     ic:   { key: '對講／返送', hint:'Intercom｜對講、IFB 返送（Mix-minus）、回送畫面給來賓', title: 'INTERCOM 對講／IFB 返送／回送畫面給來賓', w: 820, h: 680, tabs: ['ic', 'ifb', 'ret'] },
     mixg: { key: '混音台', hint:'Audio Console｜推桿與監聽', title: 'AUDIO MIXER 混音台', w: 900, h: 620, tabs: ['mix'] },
     audg: { key: '聲音路由', hint:'Audio Routing｜音訊路由、路由矩陣', title: 'AUDIO ROUTING 聲音路由／聲音路由矩陣', w: 860, h: 720, tabs: ['aud', 'mtx'] },
@@ -3535,7 +3535,7 @@ function Host(sess){
     gfxg: { key: '字幕／圖文', hint:'Titles & Graphics｜字幕播出（清單／預覽／上字／手拍上字／唱詞／手打字幕／資料來源／排序表）、簡易字幕條與跑馬燈、CG 設計器、圖庫、計時倒數', title: 'TITLES 字幕播出／圖文包裝／CG 設計器／圖庫／計時倒數', w: 1000, h: 760, tabs: ['titles','gfx','cgdesigner','still','timer'] },
     prompterg:{ key:'提詞機', hint:'Prompter｜提詞稿、捲動速度、腳踏板／鍵盤設定、主播平板與提詞控制網址、節目時鐘（Shift＋E）', title:'PROMPTER 提詞機', w:920, h:720, tabs:['prompter'] },
     mediag:{ key:'錄影／回放', hint:'Record & Replay｜錄影、錄影恢復、即時回放、16 格素材庫、檔案解碼、雲端儲存', title:'RECORD／REPLAY 錄影／回放／素材／雲端', w:820, h:680, tabs:['rec','recovery','replay','media16','decode','cloud'] },
-    outg: { key: '輸出／串流', hint:'Output｜節目輸出（OBS／vMix）、AUX 母線、串流推流、NDI、錄影儲存／推流拉流', title: 'OUTPUT 輸出：節目輸出（OBS／vMix）／AUX 母線／串流／NDI', w: 800, h: 700, tabs: ['out', 'aux', 'strm', 'ndi', 'workflow'] },
+    outg: { key: '輸出／串流', hint:'Output｜節目輸出（OBS／vMix）、AUX 母線、串流推流、NDI、錄影與串流設定', title: 'OUTPUT 輸出：節目輸出（OBS／vMix）／AUX 母線／串流／NDI', w: 800, h: 700, tabs: ['out', 'aux', 'strm', 'ndi', 'workflow'] },
     msgq: { key: '互動', hint:'Live Interaction｜訊息、舉手、投票', title: 'LIVE INTERACTION｜訊息、提問與投票', w: 420, h: 560, tabs: ['msg', 'qa'] },
     ctl:  { key: '遠端控制', hint:'Remote Control｜遠端調整來賓設備', tabs: ['ctl'] },
     sysg: { key: '系統', hint:'System｜網路監控、操作員、快捷鍵、原生影音引擎', title: 'SYSTEM 網路監控／操作員／快捷鍵／原生引擎', w: 760, h: 580, tabs: ['noc','ops','keys','native'], tail:true },
@@ -3543,7 +3543,7 @@ function Host(sess){
   const GOF = {}; Object.entries(GROUPS).forEach(([g, d]) => d.tabs.forEach(t => GOF[t] = g));
   const WALIAS = {};
   const PROTAB = new Set(['mtx','lay','aux','strm','noc','me','color','scopes','tracking','cgdesigner','ndi']);   // 專業版才顯示的分頁
-  const TABN = {titles:'字幕播出',ingest:'外網回傳／RTMP',native:'原生影音引擎',decode:'專業檔案解碼',capture4k:'外部訊號擷取',camctl:'相機控制（PTZ）',ndi:'原生 NDI',me:'多級 M/E',cgdesigner:'CG 動態設計器',color:'色輪調色',scopes:'波形／向量示波器',tracking:'實體攝影機追蹤', routing:'來賓／路數指派', recovery:'錄影恢復',pocket:'DJI Pocket 接收',workflow:'錄影儲存／推流拉流',media16:'16 格素材庫',replay:'即時回放',cloud:'Google 雲端儲存',set: '切換台設定', src: '訊號來源', scene: '場景預設', still: '圖庫', lay: '子母畫面版型', rec: '錄影', mix: '混音台', mtx: '聲音路由矩陣', aud: '聲音路由', ic: '對講', ifb: 'IFB 返送（Mix-minus）', ret: '回送畫面給來賓', gfx: '簡易字幕條／跑馬燈', timer: '計時倒數', vset: '去背合成（Chroma Key）', msg: '訊息', qa: '舉手／投票', out: '節目輸出（OBS／vMix）', aux: 'AUX 母線', strm: '串流推流', noc: '網路監控', ops: '操作員', keys: '快捷鍵' };   // 簡易版／專業版   // 切換台（PREVIEW／PROGRAM／T-Bar）預設關閉
+  const TABN = {titles:'字幕播出',ingest:'RTMP 訊號接收',native:'原生影音引擎',decode:'專業檔案解碼',capture4k:'外部訊號擷取',camctl:'相機控制（PTZ）',ndi:'原生 NDI',me:'多級 M/E',cgdesigner:'CG 動態設計器',color:'色輪調色',scopes:'波形／向量示波器',tracking:'實體攝影機追蹤', routing:'來賓／路數指派', recovery:'錄影恢復',pocket:'DJI Pocket 接收',workflow:'錄影與串流設定',media16:'16 格素材庫',replay:'即時回放',cloud:'Google 雲端儲存',set: '切換台設定', src: '訊號來源', scene: '場景預設', still: '圖庫', lay: '子母畫面版型', rec: '錄影', mix: '混音台', mtx: '聲音路由矩陣', aud: '聲音路由', ic: '對講', ifb: 'IFB 返送（Mix-minus）', ret: '回送畫面給來賓', gfx: '簡易字幕條／跑馬燈', timer: '計時倒數', vset: '去背合成（Chroma Key）', msg: '訊息', qa: '舉手／投票', out: '節目輸出（OBS／vMix）', aux: 'AUX 母線', strm: '串流推流', noc: '網路監控', ops: '操作員', keys: '快捷鍵' };   // 簡易版／專業版   // 切換台（PREVIEW／PROGRAM／T-Bar）預設關閉
 
   /* ---------- 字幕播出（VisTitle／vMix 風格）：狀態只在導播台，遠端控制與透明輸出都從這裡同步 ---------- */
   const TS = TitleCore.load(), CGC = new Set(); let titleUi = null, prompterUi = null, titleDataAt = 0;
@@ -3840,7 +3840,7 @@ function Host(sess){
     <div class="topbar">
       ${brand()}<span class="mono" style="font-size:9px;color:#79dcff" title="已載入的前端版本">${BUILD}</span>
       <span class="sep"></span>
-      <div class="sess" title="${esc((info.me?.name || '') + ' · 派發：' + (info.issuerName || '') + ' · ' + (info.typeName || '') + ' · ' + LINES + ' 路' + (info.until ? ' · 到期 ' + fmtDate(info.until) : ''))}"><b>${esc(info.label || '導播台')}</b><span>${esc(info.me?.name || '')} · 派發：${esc(info.issuerName || '')}${info.issuerRole ? '（' + esc(info.issuerRole) + '）' : ''} · ${esc(info.typeName || '')} · ${LINES} 路${info.until ? ' · 到期 ' + fmtDate(info.until) : ''}</span></div>
+      <div class="sess" title="${esc((info.me?.name || '') + ' · 核發：' + (info.issuerName || '') + ' · ' + (info.typeName || '') + ' · ' + LINES + ' 路' + (info.until ? ' · 到期 ' + fmtDate(info.until) : ''))}"><b>${esc(info.label || '導播台')}</b><span>${esc(info.me?.name || '')} · 核發：${esc(info.issuerName || '')}${info.issuerRole ? '（' + esc(info.issuerRole) + '）' : ''} · ${esc(info.typeName || '')} · ${LINES} 路${info.until ? ' · 到期 ' + fmtDate(info.until) : ''}</span></div>
       <div class="invk" id="invk" title="來賓邀請代碼（點一下複製）"><span>INVITE</span><b class="mono" id="invc">${esc(invite)}</b></div>
       <span class="pill" id="pst"><span class="dot wait"></span>連線中</span>
       <span class="pill warnp hidden" id="acw">⚠ 點這裡啟用聲音</span>
@@ -3854,7 +3854,7 @@ function Host(sess){
       <div class="lufs proonly" title="節目響度（EBU R128／ITU BS.1770 K 加權）：M＝瞬間 0.4 秒、S＝短期 3 秒；目標 -24 LKFS，綠色＝±2 以內"><span>PGM 響度 LUFS</span><b id="lufsv">M –∞　S –∞</b></div>
       <button class="modeb" id="modeb" title="切換簡易版／專業版（專業版：切換台、響度表、峰值表、詳細連線數據）"><span>介面</span><b id="modet">${UI.pro ? '專業版' : '簡易版'}</b></button>
       <button class="btn primary" id="inv">${ic('user')}邀請來賓</button>
-      <button class="btn" id="mcrRelay" title="將節目影像與聲音送到派發者的主控來源">PGM 送主控</button><button class="btn danger" id="endb">結束</button>
+      <button class="btn" id="mcrRelay" title="將節目影像與聲音送到核發人員的主控來源">PGM 送主控</button><button class="btn danger" id="endb">結束</button>
     </div>
     <div class="keybar" id="keys"><button type="button" class="btn sm" id="routeSlots" title="${esc(GROUPS.routingg.hint)}">來賓／訊號</button>
       ${Object.entries(GROUPS).filter(([,d])=>!d.direct&&!d.tail&&!d.solo).map(([k, d]) => `<div class="key" data-win="${k}" title="${esc(d.hint || d.title || d.key)}"><span class="led"></span>${d.key}${k === 'msgq' ? '<span class="bdg hidden" id="mbdg">0</span><span class="bdg bdg2 hidden" id="hbdg">0</span>' : ''}</div>`).join('')}
@@ -3943,7 +3943,7 @@ function Host(sess){
   /* ---------- 啟動畫面（瀏覽器要求先點一下才能播放／處理聲音） ---------- */
   const splash = document.createElement('div'); splash.className = 'splash';
   splash.innerHTML = `<div class="m">${brand()}<h2 style="margin:6px 0 0">${esc(info.label || '導播台')}</h2>
-    <div style="color:var(--dim)">派發者：${esc(info.issuerName || '')} · ${esc(info.typeName || '')} · 最多 ${LINES} 路${info.until ? '<br>到期：' + fmtDate(info.until) : ''}</div>
+    <div style="color:var(--dim)">核發人員：${esc(info.issuerName || '')} · ${esc(info.typeName || '')} · 最多 ${LINES} 路${info.until ? '<br>到期：' + fmtDate(info.until) : ''}</div>
     <button class="btn primary" style="height:46px;font-size:15px" id="go">開始導播</button>
     <div class="note">建議戴耳機。按下後瀏覽器才會開始處理所有聲音。</div></div>`;
   document.body.appendChild(splash);
@@ -5320,7 +5320,7 @@ function Host(sess){
         ${guests().filter(g => !g.lost).map(g => `<div class="row" style="margin-top:3px"><span class="grow">${numOf(g)}. ${esc(g.name)} ${g.cc && Date.now() - g.cc.t < 5000 ? `<span class="note" style="margin:0">「${esc(g.cc.text.slice(-24))}」</span>` : ''}</span><button class="btn sm ${g.ccOn ? 'on' : ''}" data-cc="${g.id}">${g.ccOn ? '辨識中' : '開始辨識'}</button></div>`).join('') || '<div class="note">還沒有來賓</div>'}
         <div class="row" style="margin-top:6px"><span class="note" style="margin:0">字體</span><input type="range" min="70" max="150" value="${Math.round(OV.cc.size * 100)}" id="gccs" style="flex:1"></div></div>
       <div class="wsec"><h4>選舉票數（接即時報票系統） <span class="grow"></span>${onb('el')}</h4>
-        <input class="field full" id="gelu" value="${esc(OV.el.api)}" placeholder="${esc(elDefUrl() ? '使用派發平台設定的報票系統（要換別套再貼網址）' : '報票系統 /exec 網址')}">
+        <input class="field full" id="gelu" value="${esc(OV.el.api)}" placeholder="${esc(elDefUrl() ? '使用管理平台設定的報票系統（要換別套再貼網址）' : '報票系統 /exec 網址')}">
         <div class="row" style="margin-top:6px;flex-wrap:wrap"><select class="field sm grow" id="gele"><option value="">— 選擇選舉 —</option>${(OV.el.els || []).map(x => `<option value="${esc(x.electionId)}" ${x.electionId === OV.el.e ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}${OV.el.e && !(OV.el.els || []).some(x => x.electionId === OV.el.e) ? `<option value="${esc(OV.el.e)}" selected>${esc(OV.el.e)}</option>` : ''}</select><button class="btn sm" id="gell">${ic('poll')}載入</button></div>
         <div class="row" style="margin-top:6px;flex-wrap:wrap"><select class="field sm grow" id="geld"><option value="">（第一個選區）</option>${(OV.el.dists || []).map(x => `<option value="${esc(x.id)}" ${String(x.id) === String(OV.el.d) ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select>
           <select class="field sm" id="gelm"><option value="lower" ${OV.el.mode !== 'side' ? 'selected' : ''}>下方橫條</option><option value="side" ${OV.el.mode === 'side' ? 'selected' : ''}>側邊排行</option></select>
@@ -5556,7 +5556,7 @@ function Host(sess){
   const INGEST={rows:[],message:'請按更新狀態，從後台讀取已部署的接收頻道。'};
   async function loadIngest(){
     const r=await apiCall({action:'ingestChannels',token:sess.token,op:'list'});if(!r.ok)throw Error(r.error||'讀取失敗');
-    INGEST.rows=r.channels||[];INGEST.message=r.configured?'沒有頻道時，請到後台「外網回傳／RTMP」新增。':r.message;renderIngest();return INGEST.rows;
+    INGEST.rows=r.channels||[];INGEST.message=r.configured?'沒有頻道時，請到後台「RTMP 訊號接收」新增。':r.message;renderIngest();return INGEST.rows;
   }
   function renderIngest(){const w=WIN.ingest;if(!w?.open)return;w.body.innerHTML=`<div class="wsec"><h4>Pocket／外網 RTMP 回傳</h4><p class="note">由公開接收主機接收 DJI Mimo 的 RTMP 訊號，轉成導播台可播放的 WebRTC。此頁不會自動建立雲端主機。</p><button class="btn primary" id="ingestRefresh">更新狀態</button><p class="note">${esc(INGEST.message)}</p>${INGEST.rows.map((r,i)=>`<div class="wsec"><h4>${esc(r.name)} · ${esc(r.status)}</h4><label class="lbl">貼到 DJI Mimo 的完整 RTMP 網址</label><input class="field full" readonly value="${esc(r.rtmpUrl)}"><button class="btn" data-ig-copy="${i}">複製 Pocket 推流網址</button><button class="btn primary" data-ig-add="${i}" ${!r.enabled||!r.ready?'disabled':''}>加入 PREVIEW</button>${r.error?`<p class="note">${esc(r.error)}</p>`:''}</div>`).join('')}</div>`;$('#ingestRefresh',w.body).onclick=async()=>{try{await loadIngest();}catch(e){toast(e.message);}};$$('[data-ig-copy]',w.body).forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(INGEST.rows[+b.dataset.igCopy].rtmpUrl);toast('已複製，請勿分享串流碼');}catch{toast('請選取網址手動複製');}});$$('[data-ig-add]',w.body).forEach(b=>b.onclick=async()=>{
     b.disabled=true;try{
@@ -5636,7 +5636,7 @@ function Host(sess){
     if(!current)current=sources.find(x=>x.isPocket||x.ingestChannel||/pocket|osmo/i.test(x.name))||sources[0];
     POCKET_CONTROL_ID=current?.id||'';
     const ready=!!current&&!!monFeed(current.id),recording=current&&REC.has(current.id),saving=current&&[...FINALIZING.values()].some(x=>x.key===current.id);
-    panel.innerHTML=`<div class="wsec"><h4>Pocket · WebCall 控制</h4><p class="note">控制已接收的畫面與聲音。以下操作不會改變 Pocket 機內設定，也不會啟動相機 SD 卡錄影。</p><label class="lbl">選擇已加入導播台的來源（USB／擷取卡／網路）</label><div class="row"><select class="field full grow" id="pocketControlSource">${sources.map(x=>`<option value="${esc(x.id)}" ${x.id===POCKET_CONTROL_ID?'selected':''}>${esc(x.name)}${x.isPocket?' · Pocket USB':x.ingestChannel?' · RTMP 回傳':''}</option>`).join('')||'<option value="">先從下方加入來源</option>'}</select><button class="btn" id="pocketControlRefresh">更新</button></div>${current?`<p class="note">${esc(current.name)} · ${ready?'已收到影像軌':'等待影像'} · ${current.tally==='live'?'ON AIR':SW.pvw===current.id?'PREVIEW':'待命'} · ${recording?'WebCall 正在錄影':saving?'錄影正在存檔':'未錄影'}</p><div class="row" style="flex-wrap:wrap;gap:6px"><button class="btn" data-pocket-action="preview" ${!ready?'disabled':''}>送 PREVIEW</button><button class="btn danger" data-pocket-action="program" ${!ready?'disabled':''}>直接切至 PROGRAM</button><button class="btn" data-pocket-action="image">裁切／數位縮放／調色</button><button class="btn" data-pocket-action="audio">音訊效果</button><button class="btn" data-pocket-action="record" ${!ready||saving?'disabled':''}>${recording?'停止此來源錄影':'錄製此來源影像'}</button></div><label class="row" style="margin-top:12px"><span>WebCall 音量</span><input class="grow" type="range" min="0" max="150" value="${Math.round(current.fader*100)}" id="pocketControlVolume" aria-label="Pocket 接收音量"><span id="pocketControlVolumeLabel">${Math.round(current.fader*100)}%</span><button class="btn" data-pocket-action="mute">${current.mute?'解除靜音':'靜音'}</button></label>`:'<p class="note">尚無可控制來源；可從下方加入 USB，或開啟外網回傳頻道。</p>'}<details style="margin-top:12px"><summary>需由 DJI Mimo／相機操作的功能</summary><p class="note">雲台轉向與回中、智慧追蹤、ISO／快門／白平衡、相機內錄影等，目前沒有接入 WebCall 的控制通道。請在 DJI Mimo 或相機上操作；RTMP 與本頁 USB 接收不代表取得這些控制權。</p></details></div>`;
+    panel.innerHTML=`<div class="wsec"><h4>Pocket · WebCall 控制</h4><p class="note">控制已接收的畫面與聲音。以下操作不會改變 Pocket 機內設定，也不會啟動相機 SD 卡錄影。</p><label class="lbl">選擇已加入導播台的來源（USB／擷取卡／網路）</label><div class="row"><select class="field full grow" id="pocketControlSource">${sources.map(x=>`<option value="${esc(x.id)}" ${x.id===POCKET_CONTROL_ID?'selected':''}>${esc(x.name)}${x.isPocket?' · Pocket USB':x.ingestChannel?' · RTMP 回傳':''}</option>`).join('')||'<option value="">先從下方加入來源</option>'}</select><button class="btn" id="pocketControlRefresh">更新</button></div>${current?`<p class="note">${esc(current.name)} · ${ready?'已收到影像軌':'等待影像'} · ${current.tally==='live'?'ON AIR':SW.pvw===current.id?'PREVIEW':'待命'} · ${recording?'WebCall 正在錄影':saving?'錄影正在存檔':'未錄影'}</p><div class="row" style="flex-wrap:wrap;gap:6px"><button class="btn" data-pocket-action="preview" ${!ready?'disabled':''}>送 PREVIEW</button><button class="btn danger" data-pocket-action="program" ${!ready?'disabled':''}>直接切至 PROGRAM</button><button class="btn" data-pocket-action="image">裁切／數位縮放／調色</button><button class="btn" data-pocket-action="audio">音訊效果</button><button class="btn" data-pocket-action="record" ${!ready||saving?'disabled':''}>${recording?'停止此來源錄影':'錄製此來源影像'}</button></div><label class="row" style="margin-top:12px"><span>WebCall 音量</span><input class="grow" type="range" min="0" max="150" value="${Math.round(current.fader*100)}" id="pocketControlVolume" aria-label="Pocket 接收音量"><span id="pocketControlVolumeLabel">${Math.round(current.fader*100)}%</span><button class="btn" data-pocket-action="mute">${current.mute?'解除靜音':'靜音'}</button></label>`:'<p class="note">尚無可控制來源；可從下方加入 USB，或開啟 RTMP 訊號接收頻道。</p>'}<details style="margin-top:12px"><summary>需由 DJI Mimo／相機操作的功能</summary><p class="note">雲台轉向與回中、智慧追蹤、ISO／快門／白平衡、相機內錄影等，目前沒有接入 WebCall 的控制通道。請在 DJI Mimo 或相機上操作；RTMP 與本頁 USB 接收不代表取得這些控制權。</p></details></div>`;
     $('#pocketControlSource',panel).onchange=e=>{POCKET_CONTROL_ID=e.target.value;renderPocketControlPanel(body);};
     $('#pocketControlRefresh',panel).onclick=()=>renderPocketControlPanel(body);
     installPocketAudioTools(panel,body,current);
@@ -5670,7 +5670,7 @@ function Host(sess){
 
   let POCKET_DEVICES=[];
   async function scanPocket(){if(!navigator.mediaDevices?.getUserMedia)throw Error('請使用 HTTPS 開啟並確認瀏覽器支援相機');const temp=await navigator.mediaDevices.getUserMedia({video:true,audio:false});temp.getTracks().forEach(t=>t.stop());POCKET_DEVICES=await navigator.mediaDevices.enumerateDevices();renderPocket();}
-  function renderPocket(){const w=WIN.pocket;if(!w?.open)return;const oldVideo=$('#pocketVideo',w.body),oldAudio=$('#pocketAudio',w.body);if(oldVideo)POCKET_PICK.video=oldVideo.value;if(oldAudio)POCKET_PICK.audio=oldAudio.value;const cams=POCKET_DEVICES.filter(d=>d.kind==='videoinput'),audio=POCKET_DEVICES.filter(d=>d.kind==='audioinput');w.body.innerHTML=`<div id="pocketControlPanel"></div><div class="wsec"><h4>DJI Pocket 訊號接收</h4><div class="note">USB 建議使用 Osmo Pocket 4／Pocket 3 的 Webcam 模式；這裡只接收系統已辨識的 UVC 視訊／音訊，不控制雲台。Pocket 2 請使用下方 DJI Mimo 網路方式；第一代 Osmo Pocket 不在 DJI Mimo 官方直播支援清單內。</div><ol class="note"><li>用可傳資料的 USB-C 線接電腦。</li><li>在 Pocket 4／Pocket 3 螢幕選擇「Webcam／網路攝影機」。</li><li>掃描、選取裝置，再按加入。實際解析度依相機與驅動協商。</li></ol><button class="btn" id="pocketScan">掃描 USB 相機（授權影像）</button><label class="lbl">影像裝置</label><select class="field full" id="pocketVideo">${cams.map((d,i)=>`<option value="${esc(d.deviceId)}" ${(POCKET_PICK.video?POCKET_PICK.video===d.deviceId:/pocket|osmo|dji/i.test(d.label))?'selected':''}>${esc(d.label||'相機 '+(i+1))}</option>`).join('')||'<option value="">請先掃描並允許相機</option>'}</select><label class="lbl">聲音來源</label><select class="field full" id="pocketAudio"><option value="">不取聲音</option>${audio.map((d,i)=>`<option value="${esc(d.deviceId)}" ${POCKET_PICK.audio===d.deviceId?'selected':''}>${esc(d.label||'音訊 '+(i+1))}</option>`).join('')}</select><button class="btn primary" id="pocketUSB">加入 DJI Pocket USB 來源</button></div><div class="wsec"><h4>DJI Mimo 無線／遠端直播（含 Pocket 4）</h4><button class="btn primary" id="pocketManaged">開啟後台管理的外網回傳頻道</button><div class="note">Pocket 4／Pocket 3／Pocket 2 由 DJI Mimo 使用自訂 RTMP，推到你的串流伺服器；WebCall 從該伺服器的 HTTPS WHEP 端點接回。Pocket 2 無線連接需相應配件。網頁不能直接接收 RTMP，也不會自動發現 Pocket 的 Wi-Fi。</div><label class="lbl">串流伺服器的 WHEP 接收網址</label><input class="field full" id="pocketWhep" placeholder="https://stream.example.com/pocket/whep"><label class="lbl">WHEP Bearer Token（選填）</label><input class="field full" type="password" id="pocketToken"><button class="btn primary" id="pocketNetwork">加入 DJI Pocket 網路來源</button><button class="btn" id="pocketWorkflow">管理／同步串流設定</button></div>`;const b=w.body,act=fn=>async()=>{try{await fn();}catch(e){toast(e.message);}};renderPocketControlPanel(b);$('#pocketAudio',b).onchange=e=>{POCKET_PICK.audio=e.target.value;};$('#pocketVideo',b).onchange=e=>{POCKET_PICK.video=e.target.value;};$('#pocketScan',b).onclick=act(scanPocket);$('#pocketUSB',b).onclick=act(async()=>{if(!canSw())return roleDeny();const video=$('#pocketVideo',b).value,aud=$('#pocketAudio',b).value;POCKET_PICK.video=video;POCKET_PICK.audio=aud;await ac.resume();if(!video)throw Error('請先掃描並選取 DJI Pocket 相機');let stream=await navigator.mediaDevices.getUserMedia({video:{deviceId:{exact:video},width:{ideal:1920},height:{ideal:1080},frameRate:{ideal:30}},audio:aud?pocketAudioConstraints(aud):false});try{const x=newInput('L-'+rnd(6),'local','DJI Pocket USB');setStream(x,stream);x.isPocket=true;x.usbAudioDeviceId=aud;x.usbProbe={started:Date.now(),peak:0};setPvw(x.id);renderAll();toast(stream.getAudioTracks().length?'Pocket 已加入；請在收音診斷確認實際裝置與音量':'Pocket 已加入，但未取得音訊軌');}catch(e){stream.getTracks().forEach(t=>t.stop());throw e;}});$('#pocketNetwork',b).onclick=act(async()=>{if(!canSw())return roleDeny();const url=$('#pocketWhep',b).value.trim();if(!/^https:\/\//i.test(url))throw Error('請填入 HTTPS WHEP 網址');const x=await addWhep(url,'DJI Pocket 網路',$('#pocketToken',b).value.trim());if(x)setPvw(x.id);});$('#pocketWorkflow',b).onclick=()=>openWin('workflow');$('#pocketManaged',b).onclick=()=>{openWin('ingest');loadIngest().catch(e=>toast(e.message));};}
+  function renderPocket(){const w=WIN.pocket;if(!w?.open)return;const oldVideo=$('#pocketVideo',w.body),oldAudio=$('#pocketAudio',w.body);if(oldVideo)POCKET_PICK.video=oldVideo.value;if(oldAudio)POCKET_PICK.audio=oldAudio.value;const cams=POCKET_DEVICES.filter(d=>d.kind==='videoinput'),audio=POCKET_DEVICES.filter(d=>d.kind==='audioinput');w.body.innerHTML=`<div id="pocketControlPanel"></div><div class="wsec"><h4>DJI Pocket 訊號接收</h4><div class="note">USB 建議使用 Osmo Pocket 4／Pocket 3 的 Webcam 模式；這裡只接收系統已辨識的 UVC 視訊／音訊，不控制雲台。Pocket 2 請使用下方 DJI Mimo 網路方式；第一代 Osmo Pocket 不在 DJI Mimo 官方直播支援清單內。</div><ol class="note"><li>用可傳資料的 USB-C 線接電腦。</li><li>在 Pocket 4／Pocket 3 螢幕選擇「Webcam／網路攝影機」。</li><li>掃描、選取裝置，再按加入。實際解析度依相機與驅動協商。</li></ol><button class="btn" id="pocketScan">掃描 USB 相機（授權影像）</button><label class="lbl">影像裝置</label><select class="field full" id="pocketVideo">${cams.map((d,i)=>`<option value="${esc(d.deviceId)}" ${(POCKET_PICK.video?POCKET_PICK.video===d.deviceId:/pocket|osmo|dji/i.test(d.label))?'selected':''}>${esc(d.label||'相機 '+(i+1))}</option>`).join('')||'<option value="">請先掃描並允許相機</option>'}</select><label class="lbl">聲音來源</label><select class="field full" id="pocketAudio"><option value="">不取聲音</option>${audio.map((d,i)=>`<option value="${esc(d.deviceId)}" ${POCKET_PICK.audio===d.deviceId?'selected':''}>${esc(d.label||'音訊 '+(i+1))}</option>`).join('')}</select><button class="btn primary" id="pocketUSB">加入 DJI Pocket USB 來源</button></div><div class="wsec"><h4>DJI Mimo 無線／遠端直播（含 Pocket 4）</h4><button class="btn primary" id="pocketManaged">開啟後台管理的 RTMP 訊號接收頻道</button><div class="note">Pocket 4／Pocket 3／Pocket 2 由 DJI Mimo 使用自訂 RTMP，推到你的串流伺服器；WebCall 從該伺服器的 HTTPS WHEP 端點接回。Pocket 2 無線連接需相應配件。網頁不能直接接收 RTMP，也不會自動發現 Pocket 的 Wi-Fi。</div><label class="lbl">串流伺服器的 WHEP 接收網址</label><input class="field full" id="pocketWhep" placeholder="https://stream.example.com/pocket/whep"><label class="lbl">WHEP Bearer Token（選填）</label><input class="field full" type="password" id="pocketToken"><button class="btn primary" id="pocketNetwork">加入 DJI Pocket 網路來源</button><button class="btn" id="pocketWorkflow">管理／同步串流設定</button></div>`;const b=w.body,act=fn=>async()=>{try{await fn();}catch(e){toast(e.message);}};renderPocketControlPanel(b);$('#pocketAudio',b).onchange=e=>{POCKET_PICK.audio=e.target.value;};$('#pocketVideo',b).onchange=e=>{POCKET_PICK.video=e.target.value;};$('#pocketScan',b).onclick=act(scanPocket);$('#pocketUSB',b).onclick=act(async()=>{if(!canSw())return roleDeny();const video=$('#pocketVideo',b).value,aud=$('#pocketAudio',b).value;POCKET_PICK.video=video;POCKET_PICK.audio=aud;await ac.resume();if(!video)throw Error('請先掃描並選取 DJI Pocket 相機');let stream=await navigator.mediaDevices.getUserMedia({video:{deviceId:{exact:video},width:{ideal:1920},height:{ideal:1080},frameRate:{ideal:30}},audio:aud?pocketAudioConstraints(aud):false});try{const x=newInput('L-'+rnd(6),'local','DJI Pocket USB');setStream(x,stream);x.isPocket=true;x.usbAudioDeviceId=aud;x.usbProbe={started:Date.now(),peak:0};setPvw(x.id);renderAll();toast(stream.getAudioTracks().length?'Pocket 已加入；請在收音診斷確認實際裝置與音量':'Pocket 已加入，但未取得音訊軌');}catch(e){stream.getTracks().forEach(t=>t.stop());throw e;}});$('#pocketNetwork',b).onclick=act(async()=>{if(!canSw())return roleDeny();const url=$('#pocketWhep',b).value.trim();if(!/^https:\/\//i.test(url))throw Error('請填入 HTTPS WHEP 網址');const x=await addWhep(url,'DJI Pocket 網路',$('#pocketToken',b).value.trim());if(x)setPvw(x.id);});$('#pocketWorkflow',b).onclick=()=>openWin('workflow');$('#pocketManaged',b).onclick=()=>{openWin('ingest');loadIngest().catch(e=>toast(e.message));};}
 
   const WDEF = {titles:{title:'TITLES 字幕播出',w:1000,h:760,render:renderTitles},prompter:{title:'PROMPTER 提詞機',w:920,h:720,render:renderPrompterWin},native:{title:'原生影音引擎',w:640,h:470,render:renderNative},decode:{title:'專業檔案解碼／轉碼',w:760,h:560,render:renderDecode},capture4k:{title:'CAPTURE 外部訊號擷取',w:760,h:600,render:renderCapture4k},camctl:{title:'CAMERA 相機控制（PTZ）',w:760,h:600,render:renderCamCtl},ndi:{title:'原生 NDI 收送',w:760,h:580,render:renderNdi},me:{title:'多級 M/E',w:1100,h:720,render:renderMEPanel},cgdesigner:{title:'CG 動態標題設計器',w:1150,h:850,render:renderCgDesigner},color:{title:'色輪調色',w:940,h:620,render:renderColor},scopes:{title:'影像示波器',w:1000,h:540,render:renderScopes},tracking:{title:'實體攝影機追蹤',w:900,h:700,render:renderTracking}, routing:{title:'來賓／路數指派',w:760,h:560,render:renderRouting},
     recovery:{title:'錄影恢復／待續上傳',w:760,h:640,render:renderRecovery},
@@ -6824,8 +6824,8 @@ function Host(sess){
   const beatT = setInterval(() => { if (ended) return clearInterval(beatT); beat(); }, 10000); setTimeout(beat, 400);
   if (info.until) {
     const left = info.until - Date.now();
-    if (left > 600000) setTimeout(() => toast('⚠ 房間代碼將在 10 分鐘後到期'), left - 600000);
-    setTimeout(() => endSession('房間代碼已到期'), Math.max(0, left));
+    if (left > 600000) setTimeout(() => toast('⚠ 導播台啟動碼將在 10 分鐘後到期'), left - 600000);
+    setTimeout(() => endSession('導播台啟動碼已到期'), Math.max(0, left));
   }
 
   /* ===================================================================================
@@ -8459,7 +8459,7 @@ async function roomOpen(k){
   catch { return { open: true, unknown: true }; }
 }
 async function GuestGate(inv, k, ended){
-  app.innerHTML = `<div class="closedv"><div>${brand()}<div class="spin"></div><p style="margin-top:14px">確認房間狀態…</p></div></div>`;
+  app.innerHTML = `<div class="closedv"><div>${brand()}<div class="spin"></div><p style="margin-top:14px">確認導播台狀態…</p></div></div>`;
   // 不等後端：0.8 秒內確認不了就先進畫面，背景繼續檢查；確認房間沒開而且還沒加入才擋下來
   let r = ended ? { open: false } : await Promise.race([roomOpen(k), new Promise(res => setTimeout(() => res({ open: true, slow: true }), 800))]);
   if (r.status === 'DELETED') {
@@ -8472,9 +8472,9 @@ async function GuestGate(inv, k, ended){
     return;
   }
   const paint = () => { app.innerHTML = `<div class="closedv"><div style="max-width:360px">${brand()}
-    <div style="font-size:44px;margin-top:18px">🔒</div><h1>${ended ? '連線已結束' : '房間尚未開啟'}</h1>
-    <p>${ended ? '導播已結束這個房間，這個連結已經失效。' : '導播台還沒有啟動，或這個房間已經關閉。'}</p>
-    <p>${ended ? '如需再次連線，請向導播索取新的連結。' : '導播開啟房間後，這個頁面會自動進入。'}</p>
+    <div style="font-size:44px;margin-top:18px">🔒</div><h1>${ended ? '連線已結束' : '導播台尚未開啟'}</h1>
+    <p>${ended ? '導播已結束這個房間，這個連結已經失效。' : '導播台還沒有啟動，或這個導播場次已經結束。'}</p>
+    <p>${ended ? '如需再次連線，請向導播索取新的連結。' : '導播啟動導播台後，這個頁面會自動進入。'}</p>
     ${ended ? '' : '<div class="spin"></div>'}</div></div>`; };
   paint();
   if (ended) return;
@@ -9548,7 +9548,7 @@ function GuestMain(inv, roomKey){
   getMedia().then(() => st('', '預覽中')).catch(e => { st('bad', '無法開啟相機／麥克風'); toast(e.message); });
   window.__guest = { connectionDiagnostics:guestNetSnapshot, get aud(){ return { AUD, rawMode, pgm: pgmSend(), ic: icSend() }; }, get mix(){ return ensureMix(); }, setIcMutesPgm, setMonMedia, setRetMute, setVideoAudio, setPgmMic, setIcMic, fx, get state(){ return stateObj(); }, setZoom, applyBeauty, applyBg, get zoom(){ return zoom; }, retA, get tier(){ return tier; } };
 }
-/* ===================== 首頁：導播登入 → 房間代碼 → 來賓邀請代碼 ===================== */
+/* ===================== 首頁：導播登入 → 導播台啟動碼 → 來賓邀請代碼 ===================== */
 function Home(msg){
   const hashCode = (() => { const m = /[#&]c=([^&]+)/.exec(location.hash); return m ? decodeURIComponent(m[1]) : ''; })();
   const hashTok = (() => { const m = /[#&]t=([^&]+)/.exec(location.hash); return m ? decodeURIComponent(m[1]) : ''; })();
@@ -9559,7 +9559,7 @@ function Home(msg){
     apiCall({ action: 'me', token: hashTok }).then(r => {
       if (!r.ok) throw new Error(r.error);
       sstore('wc_tok', hashTok); sstore('wc_me', JSON.stringify(r.me)); HostSetup(hashTok, r.me);
-    }).catch(() => Home('派發平台的登入已失效，請重新登入'));
+    }).catch(() => Home('管理平台的登入已失效，請重新登入'));
     return;
   }
   let me = null; try { me = JSON.parse(sstore('wc_me') || 'null'); } catch {}
@@ -9574,7 +9574,7 @@ function Home(msg){
   <div class="home"><div class="box">
     ${brand()}
     <h1>WebCall 視訊連線導播台</h1>
-    <p>導播請用「代碼派發平台」的帳號密碼登入。來賓不需要帳號，打開導播給的連結、掃 QR Code 或輸入邀請代碼即可。</p>
+    <p>導播請用「製播管理平台」的帳號密碼登入。來賓不需要帳號，打開導播給的連結、掃 QR Code 或輸入邀請代碼即可。</p>
     <form class="card" id="lf">
       <span class="lbl">導播登入</span>
       <input class="field full" id="la" placeholder="帳號" autocomplete="username" value="${esc(store('wc_acc') || '')}" autocapitalize="off">
@@ -9692,7 +9692,7 @@ function logoutAll(){
   ['wc_tok', 'wc_me', 'wc_host'].forEach(k => sstore(k, null));
   ['wc_rtok', 'wc_rme', 'wc_ltok', 'wc_lme'].forEach(k => store(k, null));
 }
-// 登入後：輸入房間代碼＋設定來賓邀請代碼
+// 登入後：輸入導播台啟動碼＋設定來賓邀請代碼
 function HostSetup(tok, me, msg){
   const prefill = sstore('wc_prefill') || '';
   const custom = !!me.customInvite;
@@ -9703,8 +9703,8 @@ function HostSetup(tok, me, msg){
     <div class="who"><div><b>${esc(me.name)}</b> <span class="mono" style="color:var(--mute)">${esc(me.account)}</span><div style="color:var(--dim);font-size:12px">${esc(me.roleName)}${me.unit ? ' · ' + esc(me.unit) : ''} · 最多 ${me.maxLines} 路${me.end ? ' · 帳號到期 ' + fmtDate(me.end) : ''}</div>${me.line?.ready ? `<div style="font-size:12px;margin-top:3px;color:${me.line.active ? 'var(--pvw,#3ddc84)' : me.line.bound ? 'var(--dim)' : '#ffc24a'}">${me.line.active ? '✅ LINE 驗證：已綁定' + (me.line.name ? '（' + esc(me.line.name) + '）' : '') : me.line.bound ? 'LINE 已綁定（目前不要求驗證）' : '⚠ LINE 驗證：尚未綁定' + (me.line.required ? '，請聯絡管理員綁定' : '')}</div>` : ''}</div>
       <button class="btn ghost sm" id="lo">${ic('logout')}登出</button></div>
     <div class="card">
-      <span class="lbl">1 · 房間代碼（派發平台發給你的 12～30 位代碼）</span>
-      <div class="row"><input class="field mono" id="hc" type="password" placeholder="貼上房間代碼" autocomplete="off" value="${esc(prefill)}"><button class="btn ghost icon" id="eye" title="顯示">${ic('zoom')}</button></div>
+      <span class="lbl">1 · 導播台啟動碼（製播管理平台核發的 12～30 位代碼）</span>
+      <div class="row"><input class="field mono" id="hc" type="password" placeholder="貼上導播台啟動碼" autocomplete="off" value="${esc(prefill)}"><button class="btn ghost icon" id="eye" title="顯示">${ic('zoom')}</button></div>
     </div>
     <div class="card">
       <span class="lbl">2 · 來賓邀請代碼（來賓用這組代碼加入）</span>
@@ -9724,7 +9724,7 @@ function HostSetup(tok, me, msg){
   $('#rl').onchange = regen; $('#rr').onclick = regen;
   const go = async () => {
     const code = $('#hc').value.trim(); $('#herr').textContent = '';
-    if (!code) return $('#herr').textContent = '請輸入房間代碼';
+    if (!code) return $('#herr').textContent = '請輸入導播台啟動碼';
     const inv = mode === 'custom' ? normInvite($('#cv').value) : rand;
     if (!validInvite(inv)) return $('#herr').textContent = '邀請代碼需 4～20 碼（英文字母、數字）';
     if (mode === 'custom') store('wc_invcustom', inv);
@@ -9746,7 +9746,7 @@ function HostSetup(tok, me, msg){
 async function HostResume(){
   let sess = null; try { sess = JSON.parse(sstore('wc_host') || 'null'); } catch {}
   if (!sess || !sess.token) return Home();
-  app.innerHTML = `<div class="home"><div class="box">${brand()}<h1>驗證房間代碼…</h1></div></div>`;
+  app.innerHTML = `<div class="home"><div class="box">${brand()}<h1>驗證導播台啟動碼…</h1></div></div>`;
   try {
     const r = await apiCall({ action: 'check', token: sess.token, code: sess.code, sid: sess.sid });
     if (!r.ok) throw new Error(r.error);
