@@ -1050,6 +1050,7 @@ body.pnb{background:#1b1e24;overflow:hidden}body.pnb #app{height:var(--wc-vh,100
 @media(max-width:900px){.png{grid-template-columns:repeat(2,minmax(0,1fr))}.pnblk{grid-column:span min(var(--sp,1),2)}}
 @media(max-width:600px){.png{grid-template-columns:1fr;padding:6px}.pnblk{grid-column:span 1;grid-row:span 1}.pnh .brand,.pnh #pnn{display:none}.pnkeys{grid-template-columns:repeat(auto-fill,minmax(64px,1fr))}.pntr{grid-template-columns:60px 1fr;min-height:200px}}
 </style>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 22 22%27%3E%3Crect width=%2722%27 height=%2722%27 rx=%275%27 fill=%27%23ff3b3b%27/%3E%3Ccircle cx=%2711%27 cy=%2711%27 r=%274%27 fill=%27%23fff%27/%3E%3C/svg%3E">
 </head>
 <body>
 <div id="app"></div>
@@ -1146,7 +1147,7 @@ const BG_MORE = {
   'p:black':    ['純黑', (g, W, H) => { g.fillStyle = '#000'; g.fillRect(0, 0, W, H); }],
   'p:green':    ['綠幕色', (g, W, H) => { g.fillStyle = '#00b140'; g.fillRect(0, 0, W, H); }],
 };
-const BG_PRESETS = [['p:studio', '新聞棚'], ['p:city', '城市夜景'], ['p:blue', '漸層藍'], ['p:office', '辦公室'], ['p:gray', '灰色棚'], ...Object.entries(BG_MORE).map(([k, v]) => [k, v[0]])];
+const BG_PRESETS = [['p:studio', '新聞棚'], ['p:city', '城市夜景'], ['p:blue', '漸層藍'], ['p:office', '辦公室'], ['p:gray', '灰色棚'], ...Object.entries(BG_MORE).filter(([k]) => k !== 'p:election').map(([k, v]) => [k, v[0]])];   // 選舉背景已拿掉（舊設定仍可顯示）
 // 內建虛擬背景（用程式畫，不需要下載圖片）
 function makeBgCanvas(id, W = 1280, H = 720){
   const c = Object.assign(document.createElement('canvas'), { width: W, height: H }), g = c.getContext('2d');
@@ -1956,7 +1957,7 @@ const TitleCore = (() => {
     free:     { grp: 'event', name: '手打字幕', layer: 'free', fields: [{ k: 'l1', t: '內容（可多行）', p: '', type: 'area' }, { k: 'pos', t: '位置', type: 'select', opts: POS, def: 'bc' }, { k: 'size', t: '字級（1080p 像素）', type: 'number', def: '64' }, { k: 'box', t: '底框', type: 'check' }] },
     dual:     { grp: 'news', name: '雙人對話名條', layer: 'lower', fields: [{ k: 'l1', t: '左側姓名', p: '王小明' }, { k: 'l2', t: '左側職稱', p: '主持人' }, { k: 'r1', t: '右側姓名', p: '李小華' }, { k: 'r2', t: '右側職稱', p: '立法委員' }] },
     score:    { grp: 'data', name: '比分條', layer: 'score', fields: [{ k: 'ta', t: '隊伍 A', p: '中信兄弟' }, { k: 'sa', t: 'A 比分', p: '0' }, { k: 'tb', t: '隊伍 B', p: '統一獅' }, { k: 'sb', t: 'B 比分', p: '0' }, { k: 'info', t: '局數／節次／時間（選填，可用 {時間}）', p: '7 局上' }] },
-    election: { grp: 'data', name: '選舉開票條', layer: 'lower', rows: [{ k: 'name', t: '候選人' }, { k: 'votes', t: '票數' }, { k: 'color', t: '顏色（選填）' }], fields: [{ k: 'title', t: '標題', p: '台北市長 開票' }, { k: 'prog', t: '開票進度（選填）', p: '開票 85%' }, { k: 'list', t: '候選人（每行：姓名|票數|顏色，顏色可省略）', p: 'A 候選人|523456|#1b9431\nB 候選人|498120|#0a4ea8', type: 'area' }, { k: 'win', t: '當選（填姓名，選填）', p: '' }] },
+    election: { grp: 'data', hidden: true, name: '選舉開票條', layer: 'lower', rows: [{ k: 'name', t: '候選人' }, { k: 'votes', t: '票數' }, { k: 'color', t: '顏色（選填）' }], fields: [{ k: 'title', t: '標題', p: '台北市長 開票' }, { k: 'prog', t: '開票進度（選填）', p: '開票 85%' }, { k: 'list', t: '候選人（每行：姓名|票數|顏色，顏色可省略）', p: 'A 候選人|523456|#1b9431\nB 候選人|498120|#0a4ea8', type: 'area' }, { k: 'win', t: '當選（填姓名，選填）', p: '' }] },
     stock:    { grp: 'data', name: '股市行情條', layer: 'crawl', rows: [{ k: 'name', t: '名稱' }, { k: 'price', t: '價格' }, { k: 'chg', t: '漲跌' }], fields: [{ k: 'title', t: '標題', p: '台股盤勢' }, { k: 'list', t: '行情（每行：名稱|價格|漲跌，用 | 分隔）', p: '加權指數|23,456.78|+123.45\n台積電|1,050|-5\n櫃買指數|265.30|+1.20', type: 'area' }, { k: 'scheme', t: '顏色慣例', type: 'select', opts: [['tw', '漲紅跌綠（台股）'], ['us', '漲綠跌紅（美股）']], def: 'tw' }] },
     phone:    { grp: 'news', name: '電話連線條', layer: 'lower', fields: [{ k: 'tag', t: '標籤', p: '電話連線' }, { k: 'name', t: '姓名', p: '王小明' }, { k: 'role', t: '身分／職稱', p: '本台記者' }, { k: 'place', t: '地點（選填）', p: '花蓮縣秀林鄉' }, { k: 'img', t: '照片（選填）', type: 'img' }] },
     poll:     { grp: 'data', name: '民調／投票結果', layer: 'info', rows: [{ k: 'opt', t: '選項' }, { k: 'val', t: '數值' }], fields: [{ k: 'title', t: '題目', p: '是否支持延長營業時間？' }, { k: 'list', t: '選項（每行：選項|數值）', p: '支持|62\n反對|28\n沒意見|10', type: 'area' }, { k: 'unit', t: '單位', p: '%' }, { k: 'src', t: '資料來源（選填）', p: '本台民調 n=1,068' }] },
@@ -2677,7 +2678,7 @@ const TitleCore = (() => {
 function TitleUI(root, api){
   const C = TitleCore, $q = s => root.querySelector(s), $qa = s => [...root.querySelectorAll(s)];
   // 樣板選單依類別分組：新聞／資料／活動／轉播包裝框
-  const tplOpts = v => Object.entries(C.GROUP_NAMES).map(([gk, gn]) => `<optgroup label="${gn}">${Object.entries(C.TEMPLATES).filter(([, t]) => (t.grp || 'news') === gk).map(([k, t]) => `<option value="${k}" ${k === v ? 'selected' : ''}>${esc(t.name)}</option>`).join('')}</optgroup>`).join('');
+  const tplOpts = v => Object.entries(C.GROUP_NAMES).map(([gk, gn]) => `<optgroup label="${gn}">${Object.entries(C.TEMPLATES).filter(([, t]) => !t.hidden && (t.grp || 'news') === gk).map(([k, t]) => `<option value="${k}" ${k === v ? 'selected' : ''}>${esc(t.name)}</option>`).join('')}</optgroup>`).join('');
   const PR_ONLY = api.mode === 'prompter';   // 獨立的「提詞機」視窗：只顯示提詞相關分頁
   let tapOn = store('wc_tap') === '1';
   let pane = PR_ONLY ? 'prompter' : 'list', listSig = '', editFor = undefined, dataRows = null, raf = 0, dead = false, liveT = 0;
@@ -3386,7 +3387,7 @@ function wcIntro(opt){
   let off = false; try { off = localStorage.getItem('wc_intro') === '0' || matchMedia('(prefers-reduced-motion: reduce)').matches; } catch {}
   if (off && !opt.force) return Promise.resolve();
   return new Promise(done => {
-    const text = opt.text || 'WebCall', sub = opt.sub || '連 線 導 播 台', DUR = 3000, OUT = 760;
+    const text = opt.text || 'WEBCALL', sub = opt.sub || '連 線 導 播 台', DUR = 3000, OUT = 760;
     const FONTF = '"Noto Sans TC", "PingFang TC", system-ui, sans-serif';
     const wrap = document.createElement('div');
     wrap.style.cssText = 'position:fixed;inset:0;z-index:2147483000;cursor:pointer;background:#000';
@@ -3466,6 +3467,11 @@ function wcIntro(opt){
       if (lock > 0) { g.save(); g.font = `800 ${fs}px ${FONTF}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.globalAlpha = lock; g.fillStyle = '#fff'; g.fillText(text, cx, cy - fs * .08);
         const sh = cl((p - .84) / .14); if (sh > 0 && sh < 1) { const x = cx - fs * 3.5 + sh * fs * 7, lg = g.createLinearGradient(x - fs * .6, 0, x + fs * .6, 0); lg.addColorStop(0, 'rgba(120,200,255,0)'); lg.addColorStop(.5, 'rgba(120,200,255,1)'); lg.addColorStop(1, 'rgba(120,200,255,0)'); g.fillStyle = lg; g.fillText(text, cx, cy - fs * .08); }
         g.restore(); }
+      // WebCall logo（與首頁左上角相同：紅色圓角方塊＋白色圓點）：字標鎖定時在正上方放大淡入
+      const mk = eo(cl((p - .78) / .12));
+      if (mk > 0) { const sz = fs * .56 * (.6 + .4 * mk), mx = cx, my = cy - fs * .95, rr = sz * 5 / 22; g.save(); g.globalAlpha = mk; g.fillStyle = '#ff3b3b'; g.beginPath();
+        if (g.roundRect) g.roundRect(mx - sz / 2, my - sz / 2, sz, sz, rr); else g.rect(mx - sz / 2, my - sz / 2, sz, sz); g.fill();
+        g.fillStyle = '#fff'; g.beginPath(); g.arc(mx, my, sz * 4 / 22, 0, Math.PI * 2); g.fill(); g.restore(); }
       // 5. 副標、時間碼、ON AIR
       const sq = eo(cl((p - .78) / .16));
       if (sq > 0) {
@@ -3767,6 +3773,7 @@ function Host(sess){
   const mvStream = new MediaStream([mvCanvas.captureStream(10).getVideoTracks()[0]]);
   const VIEW0 = { fit: 'contain', cl: 0, cr: 0, ct: 0, cb: 0, br: 0, co: 0, sa: 0, freeze: false, z: 1, px: 0, py: 0, op: 1, key: 'none' };
   /* ---------- 字幕圖層（DSK） ---------- */
+  const EL_OFF = true;   // 選舉票數圖層已停用（拿掉入口；程式保留，改成 false 即可恢復）
   const OVK = ['lt', 'tk', 'bug', 'cc', 'tm', 'bn', 'el'];
   const OV = (() => {
     const d = { fade: 400,
@@ -4729,7 +4736,7 @@ function Host(sess){
     if (v == null || isNaN(+v)) return ''; v = +v; if (v > 0 && v <= 1 && !(d.stations)) v *= 100; return v.toFixed(1) + '%';
   }
   function drawElection(g, W, H){
-    const L = OV.el; if (!(L.a > 0)) return; const d = elDist(L.data); if (!d) return;
+    const L = OV.el; if (EL_OFF || !(L.a > 0)) return; const d = elDist(L.data); if (!d) return;
     const s = W / 1920, cs = (d.candidates || []).slice(0, Math.max(1, +L.top || 3)), prog = elProg(d, L.data);
     const title = String(L.title || d.name || d.districtName || L.data?.name || '開票結果');
     const pc = c => c.color || '#666', tw = (t, f) => { g.font = f; return g.measureText(t).width; };
@@ -4981,12 +4988,13 @@ function Host(sess){
   function logMsg(e){ msgs.push(e); if (msgs.length > 300) msgs.shift(); if (!WIN.msg?.open) { unread++; const b = $('#mbdg'); b.textContent = unread; b.classList.remove('hidden'); } renderMsgs(); }
 
   /* =============== 字幕圖層快速鍵（DSK） =============== */
-  const DSKS = [['lt', '字幕條', 'Y'], ['tk', '跑馬燈', 'U'], ['bn', '突發', ''], ['bug', '台標', 'H'], ['cc', 'CC 字幕', 'V'], ['tm', '倒數', ''], ['el', '選舉票數', '']];
+  const DSKS = [['lt', '字幕條', 'Y'], ['tk', '跑馬燈', 'U'], ['bn', '突發', ''], ['bug', '台標', 'H'], ['cc', 'CC 字幕', 'V'], ['tm', '倒數', ''], ...(EL_OFF ? [] : [['el', '選舉票數', '']])];
   function toggleOV(k, on){
     const L = OV[k]; L.on = on ?? !L.on; L.fadeMs = 0;
     if (k === 'tk' && L.on && !L.text) { L.on = false; toast('先在「字幕圖層」輸入跑馬燈內容'); openWin('gfx'); }
     if (k === 'bn' && L.on && !L.text) { L.on = false; toast('先在「字幕圖層」輸入突發新聞標題'); openWin('gfx'); }
     if (k === 'lt' && L.on && !L.l1 && !L.l2) { const p = inputs.get(SW.pgm); if (p?.title?.l1) { L.l1 = p.title.l1; L.l2 = p.title.l2; } else { L.on = false; toast('先在「字幕圖層」輸入字幕條內容'); openWin('gfx'); } }
+    if (k === 'el' && EL_OFF) L.on = false;
     if (k === 'el' && L.on && !((L.api || elDefUrl()) && L.e)) { L.on = false; toast('先在「字幕圖層 → 選舉票數」選好報票系統的選舉'); openWin('gfx'); }
     if (k === 'el' && L.on) elPoll();
     if (k === 'tm' && L.on && !TM.target && !TM.run) { L.on = false; toast('先在「計時倒數」設定節目時間'); openWin('timer'); }
@@ -5319,7 +5327,7 @@ function Host(sess){
         <div class="note" style="margin:0 0 6px">在來賓手機上做語音辨識（中文），疊在畫面上的是目前 PGM 那一路說的話。需要 Chrome 或 Safari，辨識結果可能有錯字。</div>
         ${guests().filter(g => !g.lost).map(g => `<div class="row" style="margin-top:3px"><span class="grow">${numOf(g)}. ${esc(g.name)} ${g.cc && Date.now() - g.cc.t < 5000 ? `<span class="note" style="margin:0">「${esc(g.cc.text.slice(-24))}」</span>` : ''}</span><button class="btn sm ${g.ccOn ? 'on' : ''}" data-cc="${g.id}">${g.ccOn ? '辨識中' : '開始辨識'}</button></div>`).join('') || '<div class="note">還沒有來賓</div>'}
         <div class="row" style="margin-top:6px"><span class="note" style="margin:0">字體</span><input type="range" min="70" max="150" value="${Math.round(OV.cc.size * 100)}" id="gccs" style="flex:1"></div></div>
-      <div class="wsec"><h4>選舉票數（接即時報票系統） <span class="grow"></span>${onb('el')}</h4>
+      ${EL_OFF ? '' : `<div class="wsec"><h4>選舉票數（接即時報票系統） <span class="grow"></span>${onb('el')}</h4>
         <input class="field full" id="gelu" value="${esc(OV.el.api)}" placeholder="${esc(elDefUrl() ? '使用管理平台設定的報票系統（要換別套再貼網址）' : '報票系統 /exec 網址')}">
         <div class="row" style="margin-top:6px;flex-wrap:wrap"><select class="field sm grow" id="gele"><option value="">— 選擇選舉 —</option>${(OV.el.els || []).map(x => `<option value="${esc(x.electionId)}" ${x.electionId === OV.el.e ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}${OV.el.e && !(OV.el.els || []).some(x => x.electionId === OV.el.e) ? `<option value="${esc(OV.el.e)}" selected>${esc(OV.el.e)}</option>` : ''}</select><button class="btn sm" id="gell">${ic('poll')}載入</button></div>
         <div class="row" style="margin-top:6px;flex-wrap:wrap"><select class="field sm grow" id="geld"><option value="">（第一個選區）</option>${(OV.el.dists || []).map(x => `<option value="${esc(x.id)}" ${String(x.id) === String(OV.el.d) ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select>
@@ -5327,7 +5335,7 @@ function Host(sess){
           <select class="field sm" id="gelp"><option value="r" ${OV.el.pos !== 'l' ? 'selected' : ''}>靠右</option><option value="l" ${OV.el.pos === 'l' ? 'selected' : ''}>靠左</option></select></div>
         <div class="row" style="margin-top:6px;flex-wrap:wrap"><span class="note" style="margin:0">顯示前</span><select class="field sm" id="gelt">${[1, 2, 3, 4, 5, 6].map(n => `<option ${+OV.el.top === n ? 'selected' : ''}>${n}</option>`).join('')}</select><span class="note" style="margin:0">名，每</span><select class="field sm" id="gelr">${[5, 10, 15, 30, 60].map(n => `<option ${+OV.el.refresh === n ? 'selected' : ''}>${n}</option>`).join('')}</select><span class="note" style="margin:0">秒更新</span>
           <input class="field sm grow" id="gelti" value="${esc(OV.el.title)}" placeholder="標題（空白＝選區名稱）"></div>
-        <div class="note" id="gelst">${OV.el.err ? '⚠ ' + esc(OV.el.err) : OV.el.at ? '已更新 ' + fmtTime(OV.el.at) : '選好選舉、選區後按 ON AIR 就會疊到 PGM；也可以在 DSK 列或手機面板直接開關。'}</div></div>
+        <div class="note" id="gelst">${OV.el.err ? '⚠ ' + esc(OV.el.err) : OV.el.at ? '已更新 ' + fmtTime(OV.el.at) : '選好選舉、選區後按 ON AIR 就會疊到 PGM；也可以在 DSK 列或手機面板直接開關。'}</div></div>`}
       <div class="wsec"><h4>淡入淡出時間</h4><div class="row"><input type="range" min="0" max="1500" step="50" value="${OV.fade}" id="gfd" style="flex:1"><span class="mono" id="gfdv">${OV.fade}ms</span></div>
         <div class="note">鍵盤：Y 字幕條、U 跑馬燈、H 台標、V CC 字幕。勾 TIE 的圖層會跟著下一次 CUT／AUTO 一起切換。</div></div>`;
     const B2 = w.body;
@@ -5352,6 +5360,7 @@ function Host(sess){
     $$('[data-cc]', B2).forEach(b => b.onclick = () => { const g = inputs.get(b.dataset.cc); if (!g) return; g.ccOn = !g.ccOn; g.conn?.open && g.conn.send({ type: 'ctl', cc: g.ccOn }); updateTile(g); renderGfx(); toast(g.ccOn ? `已請「${g.name}」的手機開始語音辨識` : '已停止語音辨識'); });
     $('#gccs', B2).oninput = e => { OV.cc.size = e.target.value / 100; saveOV(); };
     const E = OV.el;
+    if (!EL_OFF) {
     const elLoad = () => elGet('api=elections').then(r => { E.els = (Array.isArray(r) ? r : r.elections || []).map(x => ({ electionId: String(x.electionId ?? x.id), name: x.name || x.electionId })); if (!E.e && E.els[0]) E.e = E.els[0].electionId; saveOV(); return E.e ? elGet('api=results&e=' + encodeURIComponent(E.e)) : null; })
       .then(r => { if (r) { E.dists = (r.districts || []).map(x => ({ id: String(x.districtId ?? x.id), name: x.name || x.districtName || x.districtId })); E.data = r; E.err = ''; E.at = Date.now(); } renderGfx(); elPoll(); }).catch(er => { E.err = er.message; renderGfx(); });
     $('#gelu', B2).onchange = e => { E.api = e.target.value.trim(); E.els = []; E.dists = []; saveOV(); elLoad(); };
@@ -5362,6 +5371,7 @@ function Host(sess){
     $('#gelt', B2).onchange = e => { E.top = +e.target.value; saveOV(); elPoll(); }; $('#gelr', B2).onchange = e => { E.refresh = +e.target.value; saveOV(); };
     $('#gelti', B2).oninput = e => { E.title = e.target.value; saveOV(); };
     if ((E.api || elDefUrl()) && !(E.els || []).length && !E._tried) { E._tried = 1; elLoad(); }
+    }
     $('#gfd', B2).oninput = e => { OV.fade = +e.target.value; $('#gfdv', B2).textContent = OV.fade + 'ms'; saveOV(); };
   }
   function renderScene(){
