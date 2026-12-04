@@ -2046,7 +2046,7 @@ const TitleCore = (() => {
 
   function fresh(){
     return { v: 1, theme: clone(THEMES.newsRed), items: [], sel: null, pvw: null, pgm: {}, leaving: [], opts: { autoNext: true, lyricLive: false, followCut: true, followOff: true, followDelay: 1 }, sources: [], assets: {},
-      prompter: { text: '', size: 64, speed: 60, mirror: false, margin: 8, playing: false, pos: 0, t0: 0 },
+      prompter: { text: '', size: 64, speed: 60, mirror: false, margin: 8, line: true, lineY: 35, playing: false, pos: 0, t0: 0 },
       rundown: { rows: [], cur: -1, curStart: 0, showEnd: '' },
       check: { on: true, confirm: true, words: '', names: '' }, data: { url: '', tpl: 'name', map: {}, auto: false, sec: 30 }, rev: 0 };
   }
@@ -2150,7 +2150,7 @@ const TitleCore = (() => {
         break;
       }
       /* 提詞機 */
-      case 'prompter': { const P = S.prompter, pos = promptPos(S, now); Object.assign(P, cmd.set || {}); P.size = Math.max(24, Math.min(160, +P.size || 64)); P.speed = Math.max(-300, Math.min(400, +P.speed || 0)); /* 負數＝倒捲 */ P.pos = pos; P.t0 = now; break; }
+      case 'prompter': { const P = S.prompter, pos = promptPos(S, now); Object.assign(P, cmd.set || {}); P.size = Math.max(24, Math.min(160, +P.size || 64)); P.speed = Math.max(-300, Math.min(400, +P.speed || 0)); /* 負數＝倒捲 */ P.lineY = Math.max(10, Math.min(80, +P.lineY || 35)); P.line = P.line !== false; P.pos = pos; P.t0 = now; break; }
       case 'prompterPlay': { const P = S.prompter; P.pos = promptPos(S, now); P.t0 = now; P.playing = cmd.play == null ? !P.playing : !!cmd.play; break; }
       case 'prompterSpeed': { const P = S.prompter; P.pos = promptPos(S, now); P.t0 = now; P.speed = Math.max(-300, Math.min(400, cmd.value != null ? +cmd.value || 0 : (P.speed || 0) + (+cmd.delta || 0))); if (cmd.play != null) P.playing = !!cmd.play; break; }
       case 'prompterSeek': { const P = S.prompter; P.pos = Math.max(0, cmd.pos != null ? +cmd.pos || 0 : promptPos(S, now) + (+cmd.delta || 0)); P.t0 = now; if (cmd.pos === 0) P.playing = false; break; }
@@ -3028,16 +3028,19 @@ function TitleUI(root, api){
   let prView = null;
   function paintPrompter(){
     const box = $q('[data-pr]'); if (!box) return; const S = api.get(), P = S.prompter;
-    if (box.dataset.ready) { const t = box.querySelector('[data-pf="text"]'); if (document.activeElement !== t && t.value !== P.text) t.value = P.text; box.querySelector('[data-pk="play"]').textContent = P.playing ? '⏸ 暫停' : '▶ 開始捲動'; ['size', 'speed', 'margin'].forEach(k => { const i = box.querySelector(`[data-pf="${k}"]`); if (document.activeElement !== i) { i.value = P[k]; i.parentElement.querySelector('output').textContent = P[k]; } }); box.querySelector('[data-pf="mirror"]').checked = !!P.mirror; return; }
+    if (box.dataset.ready) { const t = box.querySelector('[data-pf="text"]'); if (document.activeElement !== t && t.value !== P.text) t.value = P.text; box.querySelector('[data-pk="play"]').textContent = P.playing ? '⏸ 暫停' : '▶ 開始捲動'; ['size', 'speed', 'margin', 'lineY'].forEach(k => { const i = box.querySelector(`[data-pf="${k}"]`); const v = k === 'lineY' ? (P.lineY || 35) : P[k]; if (document.activeElement !== i) { i.value = v; i.parentElement.querySelector('output').textContent = v; } }); box.querySelector('[data-pf="mirror"]').checked = !!P.mirror; box.querySelector('[data-pf="line"]').checked = P.line !== false; return; }
     box.dataset.ready = '1';
     box.innerHTML = `<div class="tui-pr"><div class="tui-form"><label>提詞稿（直接貼上；進到排序表某一條時，會自動換成那條的稿子）<textarea class="field" rows="8" data-pf="text"></textarea></label>
         <div class="tui-grid3"><label>字級 <output></output><input type="range" min="32" max="140" step="2" data-pf="size"></label><label>速度 <output></output><input type="range" min="-150" max="300" step="5" data-pf="speed"></label><label>左右留白 % <output></output><input type="range" min="0" max="30" step="1" data-pf="margin"></label></div>
-        <div class="tui-bar"><button type="button" class="btn primary" data-pk="play">▶ 開始捲動</button><button type="button" class="btn" data-pk="slow">慢一點</button><button type="button" class="btn" data-pk="fast">快一點</button><button type="button" class="btn" data-pk="back">↑ 往回</button><button type="button" class="btn" data-pk="fwd">↓ 往前</button><button type="button" class="btn" data-pk="top">⏮ 回開頭</button><label class="chk"><input type="checkbox" data-pf="mirror"> 鏡像（提詞玻璃用）</label></div></div>
-      <div class="tui-prview" data-prv></div></div><p class="note">主播或記者的平板打開「遠端／輸出」分頁裡的提詞機網址就會同步捲動；黃色線是唸到的位置。<span data-padn></span></p>
+        <div class="tui-bar"><button type="button" class="btn primary" data-pk="play">▶ 開始捲動</button><button type="button" class="btn" data-pk="slow">慢一點</button><button type="button" class="btn" data-pk="fast">快一點</button><button type="button" class="btn" data-pk="back">↑ 往回</button><button type="button" class="btn" data-pk="fwd">↓ 往前</button><button type="button" class="btn" data-pk="top">⏮ 回開頭</button><label class="chk"><input type="checkbox" data-pf="mirror"> 鏡像（提詞玻璃用）</label></div>
+        <div class="tui-bar"><label class="chk"><input type="checkbox" data-pf="line"> 顯示基準線</label><label style="flex:1;min-width:220px">基準線高度 <output></output>%（從上往下） <input type="range" min="10" max="80" step="1" data-pf="lineY" style="width:100%"></label><button type="button" class="btn" data-pk="line35">預設 35%</button></div></div>
+      <div class="tui-prview" data-prv></div></div><p class="note">主播或記者的平板打開「遠端／輸出」分頁裡的提詞機網址就會同步捲動；黃色基準線是唸到的位置（高度可調、也可隱藏）。<span data-padn></span></p>
       <details class="prk-d"><summary>外接鍵盤／簡報筆／遊戲手把怎麼控制（點一下這個視窗後生效）</summary>${prompterHelpHtml()}</details>`;
     let tt = 0; box.querySelector('[data-pf="text"]').addEventListener('input', e => { clearTimeout(tt); tt = setTimeout(() => send({ op: 'prompter', set: { text: e.target.value } }), 300); });
-    ['size', 'speed', 'margin'].forEach(k => box.querySelector(`[data-pf="${k}"]`).addEventListener('input', e => { e.target.parentElement.querySelector('output').textContent = e.target.value; clearTimeout(tt); tt = setTimeout(() => send({ op: 'prompter', set: { [k]: +e.target.value } }), 80); }));
+    ['size', 'speed', 'margin', 'lineY'].forEach(k => box.querySelector(`[data-pf="${k}"]`).addEventListener('input', e => { e.target.parentElement.querySelector('output').textContent = e.target.value; clearTimeout(tt); tt = setTimeout(() => send({ op: 'prompter', set: { [k]: +e.target.value } }), 80); }));
     box.querySelector('[data-pf="mirror"]').onchange = e => send({ op: 'prompter', set: { mirror: e.target.checked } });
+    box.querySelector('[data-pf="line"]').onchange = e => send({ op: 'prompter', set: { line: e.target.checked } });
+    box.querySelector('[data-pk="line35"]').onclick = () => send({ op: 'prompter', set: { lineY: 35 } });
     const P0 = () => api.get().prompter;
     box.querySelector('[data-pk="play"]').onclick = () => send({ op: 'prompterPlay' });
     box.querySelector('[data-pk="slow"]').onclick = () => send({ op: 'prompterSpeed', delta: -10 });
@@ -3166,13 +3169,14 @@ function titleHotkey(e, send, getState, canTake){
 // 提詞機畫面：導播台預覽、遠端控制頁、主播平板共用；以 1000 像素寬的虛擬畫面排版，所以各裝置捲到同一行
 function PrompterView(el, getS, o = {}){
   el.classList.add('prv'); el.innerHTML = '<div class="prv-wrap"><div class="prv-text"></div></div><div class="prv-line"></div>';
-  const wrap = el.querySelector('.prv-wrap'), txt = el.querySelector('.prv-text'); let last = null, raf = 0;
+  const wrap = el.querySelector('.prv-wrap'), txt = el.querySelector('.prv-text'), line = el.querySelector('.prv-line'); let last = null, raf = 0;
   (function frame(){
     if (!el.isConnected) return;
     const S = getS(), P = S.prompter || {}, w = el.clientWidth || 1, h = el.clientHeight || 1, k = w / 1000;
     if (P.text !== last) { last = P.text; txt.textContent = P.text || '（尚未輸入提詞稿）'; }
     txt.style.fontSize = (P.size || 64) + 'px'; txt.style.padding = `0 ${P.margin || 0}%`;
-    const pos = Math.min(TitleCore.promptPos(S, Date.now()), Math.max(0, txt.offsetHeight - (P.size || 64))), y = h * .35 / k - pos, mir = o.mirror || P.mirror;
+    const lf = Math.max(10, Math.min(80, +P.lineY || 35)) / 100; line.style.top = lf * 100 + '%'; line.style.display = P.line === false ? 'none' : '';   // 基準線高度／隱藏（所有裝置同步）
+    const pos = Math.min(TitleCore.promptPos(S, Date.now()), Math.max(0, txt.offsetHeight - (P.size || 64))), y = h * lf / k - pos, mir = o.mirror || P.mirror;
     wrap.style.transform = (mir ? `translateX(${w}px) scale(${-k},${k})` : `scale(${k})`) + ` translateY(${y}px)`;
     raf = requestAnimationFrame(frame);
   })();
@@ -3680,7 +3684,7 @@ function Host(sess){
       log: { list: () => TLOG, status: () => ({ pending: TLOG.filter(r => !r.up).length, error: tlogErr }), flush: tlogFlush, clear: () => { TLOG.splice(0, TLOG.length); try { localStorage.removeItem(TLOG_KEY); } catch {} } },
       cloud: {
         list: async () => (await cloudCall({ action: 'titleSets' })).sets || [],
-        save: name => cloudCall({ action: 'titleSetSave', name, data: { items: TS.items, theme: TS.theme, opts: TS.opts, rundown: { rows: TS.rundown.rows, showEnd: TS.rundown.showEnd }, prompter: { text: TS.prompter.text, size: TS.prompter.size, speed: TS.prompter.speed, margin: TS.prompter.margin }, check: TS.check, assets: TS.assets } }),
+        save: name => cloudCall({ action: 'titleSetSave', name, data: { items: TS.items, theme: TS.theme, opts: TS.opts, rundown: { rows: TS.rundown.rows, showEnd: TS.rundown.showEnd }, prompter: { text: TS.prompter.text, size: TS.prompter.size, speed: TS.prompter.speed, margin: TS.prompter.margin, line: TS.prompter.line, lineY: TS.prompter.lineY }, check: TS.check, assets: TS.assets } }),
         load: async id => { const r = await cloudCall({ action: 'titleSetLoad', id }); titleCmd({ op: 'replaceAll', items: r.data.items || [] }); if (r.data.theme) titleCmd({ op: 'theme', theme: r.data.theme }); if (r.data.opts) titleCmd({ op: 'opts', opts: r.data.opts }); if (r.data.rundown) titleCmd({ op: 'rdReplace', rundown: r.data.rundown }); if (r.data.prompter) titleCmd({ op: 'prompter', set: r.data.prompter }); if (r.data.check) titleCmd({ op: 'check', set: r.data.check }); if (r.data.assets) Object.keys(r.data.assets).forEach(id => { const a = r.data.assets[id]; if (!TS.assets[id]) titleCmd({ op: 'assetAdd', id, name: a.name, data: a.data }); }); },
         del: id => cloudCall({ action: 'titleSetDelete', id }),
       },
