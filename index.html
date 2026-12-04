@@ -3787,11 +3787,29 @@ function Host(sess){
     const rec=MCR_SEND.rec,info=MCR_SEND.info;
     try{if(rec&&rec.state!=='inactive')await new Promise(resolve=>{rec.addEventListener('stop',resolve,{once:true});rec.stop();});await MCR_SEND.chain.catch(()=>{});if(info)await fetch(info.url,{method:'DELETE',headers:{Authorization:'Bearer '+info.token}}).catch(()=>{});}finally{MCR_SEND.rec=null;MCR_SEND.info=null;MCR_SEND.stopping=false;MCR_SEND.bytes=0;const b=$('#mcrRelay');if(b){b.textContent='PGM 送主控';b.classList.remove('on');}}
   }
+  // PGM 送主控「本機模式」：主控主機在這台電腦或內網（例如 http://localhost:18080），用主機金鑰直接要接收網址；設定只存在這台電腦的瀏覽器
+  const mcrLocalCfg=()=>({url:String(store('wc_mcr_local')||'').trim().replace(/\/+$/,''),key:String(store('wc_mcr_key')||'').trim()});
+  async function mcrLocalIssue(mime){
+    const c=mcrLocalCfg(),acc=(sess.info?.me?.account||'host'),h=[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('local:'+acc)))].map(b=>b.toString(16).padStart(2,'0')).join('').slice(0,32);
+    let r;try{r=await fetch(c.url+'/api/bridge/issue',{method:'POST',headers:{Authorization:'Bearer '+c.key,'Content-Type':'application/json'},body:JSON.stringify({owner:h,session:sess.sid,name:'導播 PGM',origin:location.origin,mime})});}
+    catch(e){throw Error('連不上本機主控主機 '+c.url+'：請確認 WebCall EXE（或錄影主機）有開著；Chrome 若跳出「允許存取區域網路裝置」請按允許');}
+    const j=await r.json().catch(()=>({}));if(r.status===401){store('wc_mcr_key','');throw Error('主機金鑰不正確，請再按一次「PGM 送主控」重新輸入');}
+    if(!r.ok||!j.ok||typeof j.url!=='string')throw Error('本機主控主機拒絕：'+(j.error||r.status));return Object.assign(j,{ok:true,receiver:'本機主控（'+c.url+'）'});}
+  function mcrLocalAsk(){return new Promise(res=>{const c=mcrLocalCfg();const {el,close}=uiModal(`<h2>設定主控主機（本機／內網）</h2><div style="color:var(--dim);margin-bottom:10px">雲端沒有設定主控主機，所以改成直接送到這台電腦（或內網）的主控主機。只要設定一次，會記在這台電腦的瀏覽器。</div>
+      <label style="display:block;margin:8px 0">主控主機網址<input class="field" data-u style="width:100%" value="${esc(c.url||'http://localhost:18080')}"></label>
+      <label style="display:block;margin:8px 0">主機金鑰（ADMIN_KEY）<input class="field" data-k type="password" style="width:100%" value="${esc(c.key)}" placeholder="安裝錄影主機時黃色那一串，也在錄影主機資料夾的 .env"></label>
+      <div class="acts"><button class="btn ghost" data-n>取消</button><button class="btn primary" data-y>儲存並送出</button></div>`,(m,cl)=>{
+      $('[data-n]',m).onclick=()=>{cl();res(false);};
+      $('[data-y]',m).onclick=()=>{const u=$('[data-u]',m).value.trim().replace(/\/+$/,''),k=$('[data-k]',m).value.trim();if(!/^https?:\/\/[^\s/]+$/.test(u))return toast('網址格式像 http://localhost:18080');if(k.length<20)return toast('請輸入主機金鑰（至少 20 碼）');store('wc_mcr_local',u);store('wc_mcr_key',k);cl();res(true);};});
+    el.addEventListener('mousedown',e=>{if(e.target===el)res(false);});});}
   async function mcrRelayStart(){
     if(MCR_SEND.rec)return mcrRelayStop();
     if(!window.MediaRecorder)throw Error('此瀏覽器不支援 PGM 傳送');
     const mime=['video/webm;codecs=vp8,opus','video/webm','video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4'].find(t=>MediaRecorder.isTypeSupported(t));if(!mime)throw Error('沒有可用的瀏覽器影音編碼');
-    const info=await apiCall({action:'recorderBridge',token:sess.token,sid:sess.sid,mime:mime.includes('mp4')?'mp4':'webm'});if(!info.ok)throw Error(info.error||'主控連線失敗');
+    const bm=mime.includes('mp4')?'mp4':'webm';let info;
+    if(mcrLocalCfg().url&&mcrLocalCfg().key)info=await mcrLocalIssue(bm);   // 這台電腦設定過本機主控：直接連本機（雲端連不到 localhost）
+    else{info=await apiCall({action:'recorderBridge',token:sess.token,sid:sess.sid,mime:bm});
+      if(!info.ok){if(/設定錄影／主控主機|無法連線/.test(info.error||'')){if(!await mcrLocalAsk())throw Error('沒有設定主控主機，PGM 沒有送出');info=await mcrLocalIssue(bm);}else throw Error(info.error||'主控連線失敗');}}
     MCR_SEND.info=info;MCR_SEND.chain=Promise.resolve();MCR_SEND.seq=0;MCR_SEND.bytes=0;
     const rec=MCR_SEND.rec=new MediaRecorder(programStream,{mimeType:mime,videoBitsPerSecond:4000000,audioBitsPerSecond:128000});
     rec.ondataavailable=e=>{if(!e.data?.size||!MCR_SEND.info)return;const blob=e.data,seq=MCR_SEND.seq++;MCR_SEND.bytes+=blob.size;if(MCR_SEND.bytes>16*1024*1024){toast('PGM 上傳落後，已停止傳送，請檢查網路後重開');void mcrRelayStop();return;}
@@ -9444,10 +9462,10 @@ function GuestMain(inv, roomKey){
     gAttempt++;gLog('signaling');st('wait','連接訊號伺服器…');
     if(!peer||peer.destroyed){
       const p=peer=new Peer(PREFIX+roomKey+'-g-'+rnd(8),PEER_OPTS);
-      p.on('open',()=>{if(peer===p&&joined){clearTimeout(gConnectTimer);gLog('signaling-ready');dial();}});
-      p.on('disconnected',()=>{if(peer!==p||!joined)return;gLog('signaling-disconnected');st('wait','訊號伺服器已中斷，重連中…');retry();});
+      p.on('open',()=>{if(peer===p&&joined){clearTimeout(gConnectTimer);gLog('signaling-ready');if(conn?.open){gLog('signaling-restored-keep-call');return;}dial();}});   // 訊號伺服器恢復：影音還通就不要重撥（重撥會讓畫面斷 20 秒）
+      p.on('disconnected',()=>{if(peer!==p||!joined)return;gLog('signaling-disconnected');if(conn?.open){setTimeout(()=>{if(peer===p&&joined&&p.disconnected&&!p.destroyed){try{p.reconnect();}catch(e){gLog('reconnect-error',e.message);}}},2000);return;}st('wait','訊號伺服器已中斷，重連中…');retry();});   // 只斷訊號、影音還通：背景重連訊號，不打斷畫面
       p.on('error',e=>{if(peer!==p||!joined)return;gLog('signal-error',e.type||e.message);st('bad',peerErrText(e));if(['peer-unavailable','network','socket-error','socket-closed','server-error','disconnected','webrtc'].includes(e.type))retry();});
-    }else if(peer.open){dial();return;}
+    }else if(peer.open){if(conn?.open){gLog('signaling-ok-keep-call');return;}dial();return;}
     else if(peer.disconnected){try{peer.reconnect();}catch(e){gLog('reconnect-error',e.message);retry();}}
     const p=peer;
     gConnectTimer=setTimeout(()=>{if(!joined||peer!==p||p.open)return;gLog('signal-timeout');st('bad','訊號伺服器逾時，正在重試');peer=null;try{p.destroy();}catch{}retry();},12000);
